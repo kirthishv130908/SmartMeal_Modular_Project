@@ -1,0 +1,64 @@
+#include "smartmeal.h"
+#include <stdio.h>
+
+/* MEMBER 2: WASTE ANALYTICS */
+
+void wasteReport(void) {
+    int i, totalPrepared = 0, totalLeftover = 0;
+    float wastePercent;
+
+    if (recordCount == 0) {
+        printf("No records available.\n");
+        return;
+    }
+
+    for (i = 0; i < recordCount; i++) {
+        totalPrepared += records[i].prepared;
+        totalLeftover += records[i].leftover;
+    }
+
+    wastePercent = (totalPrepared > 0)
+        ? (float)totalLeftover / totalPrepared * 100.0f
+        : 0.0f;
+
+    printf("\n--- Food Waste Report ---\n");
+    printf("Total prepared : %d portions\n", totalPrepared);
+    printf("Total sold     : %d portions\n",
+           totalPrepared - totalLeftover);
+    printf("Total leftover : %d portions\n", totalLeftover);
+    printf("Waste percent  : %.2f%%\n", wastePercent);
+}
+
+void mostWastedFood(void) {
+    int i, maxIndex = 0;
+
+    if (recordCount == 0) {
+        printf("No records available.\n");
+        return;
+    }
+
+    for (i = 1; i < recordCount; i++) {
+        if (records[i].leftover > records[maxIndex].leftover) {
+            maxIndex = i;
+        }
+    }
+
+    printf("Most leftover food: %s (%d portions)\n",
+           records[maxIndex].name, records[maxIndex].leftover);
+}
+
+void calculateWasteCost(void) {
+    int i;
+    float totalLoss = 0.0f;
+
+    if (recordCount == 0) {
+        printf("No records available.\n");
+        return;
+    }
+
+    for (i = 0; i < recordCount; i++) {
+        totalLoss += records[i].leftover * records[i].price;
+    }
+
+    printf("Estimated value of leftovers: Rs %.2f\n", totalLoss);
+}
