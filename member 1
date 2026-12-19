@@ -1,0 +1,60 @@
+#include "smartmeal.h"
+#include <stdio.h>
+
+/* MEMBER 1: FOOD RECORD MANAGEMENT */
+
+void addRecord(void) {
+    if (recordCount >= MAX_FOODS) {
+        printf("Record limit reached.\n");
+        return;
+    }
+
+    FoodRecord r;
+
+    printf("Food item name: ");
+    scanf(" %49[^\n]", r.name);
+
+    printf("Day type (Normal/Exam/Event/Holiday): ");
+    scanf(" %49[^\n]", r.dayType);
+
+    printf("Quantity prepared (portions): ");
+    scanf("%d", &r.prepared);
+
+    printf("Quantity sold (portions): ");
+    scanf("%d", &r.sold);
+
+    printf("Price per portion (Rs): ");
+    scanf("%f", &r.price);
+
+    if (r.prepared < 0 || r.sold < 0 ||
+        r.sold > r.prepared || r.price < 0) {
+        printf("Invalid input. Sold must not exceed prepared; "
+               "values cannot be negative.\n");
+        return;
+    }
+
+    r.leftover = r.prepared - r.sold;
+    records[recordCount++] = r;
+
+    printf("Record added! Leftover: %d portions\n", r.leftover);
+}
+
+void viewRecords(void) {
+    int i;
+
+    if (recordCount == 0) {
+        printf("No records available.\n");
+        return;
+    }
+
+    printf("\n%-4s %-20s %-12s %-9s %-6s %-9s %-10s\n",
+           "No.", "Food", "Day", "Prepared", "Sold",
+           "Leftover", "Price(Rs)");
+
+    for (i = 0; i < recordCount; i++) {
+        printf("%-4d %-20s %-12s %-9d %-6d %-9d %-10.2f\n",
+               i + 1, records[i].name, records[i].dayType,
+               records[i].prepared, records[i].sold,
+               records[i].leftover, records[i].price);
+    }
+}
