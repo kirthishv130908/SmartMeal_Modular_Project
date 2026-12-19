@@ -1,0 +1,93 @@
+#include "smartmeal.h"
+#include <stdio.h>
+
+/* MEMBER 4: SHARED DATA, FILE HANDLING AND MAIN MENU */
+
+FoodRecord records[MAX_FOODS];
+int recordCount = 0;
+
+void saveRecords(void) {
+    FILE *fp = fopen(FILE_NAME, "w");
+    int i;
+
+    if (fp == NULL) {
+        printf("Could not open file for saving.\n");
+        return;
+    }
+
+    for (i = 0; i < recordCount; i++) {
+        fprintf(fp, "%s|%s|%d|%d|%d|%.2f\n",
+                records[i].name, records[i].dayType,
+                records[i].prepared, records[i].sold,
+                records[i].leftover, records[i].price);
+    }
+
+    fclose(fp);
+    printf("Records saved to %s\n", FILE_NAME);
+}
+
+void loadRecords(void) {
+    FILE *fp = fopen(FILE_NAME, "r");
+    FoodRecord r;
+
+    if (fp == NULL) {
+        printf("No previous data file found. Starting fresh.\n");
+        return;
+    }
+
+    while (recordCount < MAX_FOODS &&
+           fscanf(fp, "%49[^|]|%49[^|]|%d|%d|%d|%f\n",
+                  r.name, r.dayType, &r.prepared, &r.sold,
+                  &r.leftover, &r.price) == 6) {
+        records[recordCount++] = r;
+    }
+
+    fclose(fp);
+    printf("Loaded %d record(s).\n", recordCount);
+}
+
+int main(void) {
+    int choice;
+
+    loadRecords();
+
+    do {
+        printf("\n========== SMARTMEAL ==========\n");
+        printf("1. Add Daily Food Record\n");
+        printf("2. View All Records\n");
+        printf("3. View Food Waste Report\n");
+        printf("4. Predict Next-Day Demand\n");
+        printf("5. View Most Wasted Food\n");
+        printf("6. Calculate Waste Cost\n");
+        printf("7. Save Records\n");
+        printf("8. Exit\n");
+        printf("Enter choice: ");
+
+        if (scanf("%d", &choice) != 1) {
+            printf("Invalid input. Please enter a number.\n");
+            while (getchar() != '\n' && !feof(stdin)) {
+                /* Clear invalid input */
+            }
+            choice = 0;
+            continue;
+        }
+
+        switch (choice) {
+            case 1: addRecord(); break;
+            case 2: viewRecords(); break;
+            case 3: wasteReport(); break;
+            case 4: predictDemand(); break;
+            case 5: mostWastedFood(); break;
+            case 6: calculateWasteCost(); break;
+            case 7: saveRecords(); break;
+            case 8:
+                saveRecords();
+                printf("Thank you for using SmartMeal!\n");
+                break;
+            default:
+                printf("Invalid choice. Try again.\n");
+        }
+    } while (choice != 8);
+
+    return 0;
+}
