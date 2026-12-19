@@ -1,0 +1,41 @@
+#include "smartmeal.h"
+#include <stdio.h>
+#include <string.h>
+
+/* MEMBER 3: SIMPLE HISTORICAL DEMAND PREDICTION */
+
+void predictDemand(void) {
+    char foodName[NAME_LEN];
+    int i, matches = 0, totalSold = 0;
+    float average, suggested;
+
+    if (recordCount == 0) {
+        printf("No records available.\n");
+        return;
+    }
+
+    printf("Food item to predict (exact name): ");
+    scanf(" %49[^\n]", foodName);
+
+    for (i = 0; i < recordCount; i++) {
+        if (strcmp(records[i].name, foodName) == 0) {
+            totalSold += records[i].sold;
+            matches++;
+        }
+    }
+
+    if (matches == 0) {
+        printf("No historical records found for %s.\n", foodName);
+        return;
+    }
+
+    average = (float)totalSold / matches;
+    suggested = average * 1.05f; /* 5 percent buffer */
+
+    printf("\n--- Demand Suggestion ---\n");
+    printf("Historical records: %d\n", matches);
+    printf("Average portions sold: %.2f\n", average);
+    printf("Suggested preparation (5%% buffer): %.0f portions\n",
+           suggested);
+    printf("Note: This is a simple estimate based on recorded sales.\n");
+}
